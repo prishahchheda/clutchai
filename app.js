@@ -9,6 +9,21 @@
 const STORAGE_KEY = 'clutchai_state_v1';
 const BACKEND_URL_STORAGE = 'clutchai_backend_url';
 
+// Baked-in default backend so the app works with real AI out of the box for
+// anyone who opens this site — no setup needed on their end. This is just a
+// public URL, not a secret, so it's safe to include here. Any visitor can
+// still switch to demo mode or point at a different backend via the pill.
+const DEFAULT_BACKEND_URL = 'https://clutchai-backend.prishahchheda.workers.dev/';
+
+// Returns the effective backend URL: an explicit per-visitor override from
+// localStorage if one has ever been saved (including an intentionally blank
+// value, which means "use demo mode"), otherwise the baked-in default above.
+function getBackendUrl() {
+  const stored = localStorage.getItem(BACKEND_URL_STORAGE);
+  if (stored === null) return DEFAULT_BACKEND_URL;
+  return stored;
+}
+
 const CATEGORY_ICON = {
   'Food & Dining': '🍔', 'Transport': '🚗', 'Shopping': '🛍️',
   'Subscriptions': '📺', 'Fun & Social': '🎉', 'Bills': '📄',
@@ -124,7 +139,7 @@ function render() {
 }
 
 function renderTopStatus() {
-  const backendUrl = localStorage.getItem(BACKEND_URL_STORAGE);
+  const backendUrl = getBackendUrl();
   const pill = document.getElementById('apiStatusPill');
   const txt = document.getElementById('apiStatusText');
   pill.classList.remove('ok', 'warn');
@@ -415,14 +430,15 @@ function moveToVault(amount) {
 /* ---------------- API key modal ---------------- */
 
 document.getElementById('apiStatusPill').addEventListener('click', () => {
-  document.getElementById('backendUrlInput').value = localStorage.getItem(BACKEND_URL_STORAGE) || '';
+  document.getElementById('backendUrlInput').value = getBackendUrl();
   document.getElementById('apiModal').classList.add('open');
 });
 document.getElementById('closeApiBtn').addEventListener('click', () => document.getElementById('apiModal').classList.remove('open'));
 document.getElementById('saveApiBtn').addEventListener('click', () => {
   const url = document.getElementById('backendUrlInput').value.trim();
-  if (url) localStorage.setItem(BACKEND_URL_STORAGE, url);
-  else localStorage.removeItem(BACKEND_URL_STORAGE);
+  // Always store explicitly (even '') so we can tell "never configured, use
+  // default" apart from "user cleared it on purpose, force demo mode".
+  localStorage.setItem(BACKEND_URL_STORAGE, url);
   document.getElementById('apiModal').classList.remove('open');
   renderTopStatus();
 });
@@ -438,7 +454,7 @@ document.getElementById('simAskBtn').addEventListener('click', runSimulator);
 async function runSimulator() {
   const query = document.getElementById('simInput').value.trim();
   if (!query) return;
-  const backendUrl = localStorage.getItem(BACKEND_URL_STORAGE);
+  const backendUrl = getBackendUrl();
   const resultEl = document.getElementById('simResult');
   resultEl.style.display = 'block';
   resultEl.innerHTML = `<p class="loading-dots">ClutchAI is reading your message</p>`;
