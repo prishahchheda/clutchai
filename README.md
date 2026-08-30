@@ -4,11 +4,13 @@ A zero-judgment, social-aware financial co-pilot for students — a Dynamic
 Safe-to-Spend Runway, a "Can I Go?" natural-language scenario simulator, an
 Academic Pace Predictor, and a micro-surplus savings vault.
 
-**Runs in demo mode by default:** the "Can I Go?" simulator works out of
-the box with no API key, no sign-up, and no cost — it uses a rule-based
-"simulated AI" that mimics the real thing. Connecting real AI — powered by
-Google's Gemini API, on its free tier — is optional and takes about ten
-minutes (see section 6 below).
+**Runs with real AI connected by default:** the "Can I Go?" simulator is
+already wired up to a live Gemini-powered backend — anyone who opens this
+site gets genuine AI analysis with no setup on their end. If that backend
+is ever unreachable, it automatically falls back to a rule-based "simulated
+AI" that mimics the real thing, so the feature never just breaks. You can
+switch any visitor's own browser to demo mode, or point it at a different
+backend, from the pill top-right (see section 6).
 
 This README assumes you've never used GitHub before. Follow it top to bottom.
 
@@ -65,11 +67,30 @@ Your code is now on GitHub.
 That URL is your working ClutchAI app, live on the internet, free, forever
 (as long as the repo stays public).
 
-## 6. (Optional) Connect real AI — Google Gemini, free tier
+## 6. Real AI backend — already connected, but here's how it works
 
-The app works fully in demo mode already — you can stop at step 5. This
-section upgrades the "Can I Go?" simulator to use genuine Gemini AI instead
-of the rule-based demo logic.
+This copy of the app already has a live backend baked in
+(`DEFAULT_BACKEND_URL` near the top of `app.js`), so "Can I go?" uses real
+Gemini AI for anyone who opens the site — nothing to set up. Worth knowing:
+
+- **Shared quota:** every visitor's requests go through the same backend
+  and the same Gemini free-tier key. That's fine for sharing with a few
+  friends, but if the link gets shared widely, the free tier's daily limit
+  could be hit, and everyone would see the demo-mode fallback until it
+  resets. There's no cost risk (the free tier doesn't require a card) —
+  just a shared-availability one.
+- **Any visitor can opt out or override it personally** by clicking the
+  "AI connected" pill top-right: clearing the Backend URL field and saving
+  switches *that browser* to demo mode; pasting a different URL points
+  *that browser* at a different backend instead. Neither of these change
+  what other visitors see.
+- **To change the site-wide default** (e.g. if you rotate your key or
+  redeploy to a new Worker URL), edit the `DEFAULT_BACKEND_URL` constant
+  near the top of `app.js` and re-upload it to GitHub.
+
+The rest of this section explains how the backend itself was built, in
+case you want to deploy your own from scratch (e.g. for a fork of this
+project, or after rotating keys).
 
 **Why there's an extra step here, unlike a normal API key:** an AI key must
 never sit in frontend code, because anything in `index.html`/`app.js`/GitHub
@@ -194,7 +215,7 @@ automatically falls back to the demo-mode estimate rather than breaking.
   a system prompt + user prompt from the frontend, calls Gemini's
   `generateContent` endpoint using `GEMINI_API_KEY` (a secret environment
   variable, never in code), and returns just the text.
-- It uses `gemini-2.5-flash` — a fast, inexpensive model that's available on
+- It uses `gemini-3.6-flash` — a fast, inexpensive model that's available on
   Gemini's free tier and well-suited to short, structured requests like
   this app's. To use a different Gemini model, change the `GEMINI_MODEL`
   constant near the top of `worker.js` and redeploy.
