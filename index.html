@@ -22,7 +22,7 @@
       </div>
     </div>
     <div class="topbar-status">
-      <button class="pill" id="apiStatusPill" title="Running in demo mode — click to optionally connect your Gemini-powered AI backend">
+      <button class="pill" id="apiStatusPill" title="Click to see or change the connected AI backend">
         <span class="dot"></span><span id="apiStatusText">Demo mode · simulated AI</span>
       </button>
       <button class="pill" id="dataStatusPill" title="All data stays in this browser">
@@ -67,7 +67,7 @@
 
   <div class="sim-hero">
     <h2>If I do this, what happens next?</h2>
-    <p class="section-sub">Type it the way you'd text a friend. e.g. "My friends are going to a festival next month, ticket is ₹15,000 and my share of the Airbnb is ₹8,000. Can I go?" Running in demo mode right now — no backend needed, the trade-off logic runs entirely in your browser.</p>
+    <p class="section-sub">Type it the way you'd text a friend. e.g. "My friends are going to a festival next month, ticket is ₹15,000 and my share of the Airbnb is ₹8,000. Can I go?" Powered by real Gemini AI by default — if it's ever unreachable, this falls back to a simulated estimate computed entirely in your browser.</p>
     <div class="sim-input-row">
       <textarea id="simInput" placeholder="Ask ClutchAI about a purchase, trip, or plan..."></textarea>
       <button class="coral" id="simAskBtn">Ask ClutchAI</button>
@@ -182,7 +182,7 @@
   <div class="card" id="budgetCard"></div>
 
   <div class="footer-note">
-    ClutchAI is decision support, not financial advice. It never moves money or makes irreversible changes without you clicking the button yourself. All data lives only in this browser (localStorage). By default the simulator runs in demo mode with no external calls at all; if you connect your own AI backend, scenario questions go from your browser to that backend, which calls Google's Gemini API using a key that lives only on the server — never in this app or in GitHub.
+    ClutchAI is decision support, not financial advice. It never moves money or makes irreversible changes without you clicking the button yourself. All data lives only in this browser (localStorage). "Can I go?" is connected to a real Gemini-powered backend by default — your questions go from your browser to that backend, which calls Google's Gemini API using a key that lives only on the server, never in this app or in GitHub. If the backend is ever unreachable, it falls back to a simulated estimate computed entirely in your browser.
   </div>
 </div>
 
@@ -214,12 +214,12 @@
 <!-- ============ AI BACKEND MODAL ============ -->
 <div class="modal-backdrop" id="apiModal">
   <div class="modal">
-    <h3>Connect your AI backend (optional)</h3>
-    <p>By default, "Can I go?" runs in demo mode — a simulated AI response, computed entirely in this browser, no setup required. For genuine language understanding, deploy the small free backend described in the README (a one-file Cloudflare Worker that holds your Gemini API key server-side) and paste its URL below.
-      No AI key is ever entered here or stored in this browser — only the backend's public URL, which isn't secret. Leave this blank to keep using demo mode.
+    <h3>AI backend</h3>
+    <p>This app comes connected to a real Gemini-powered backend by default — no setup needed. The box below shows the backend URL currently in use. No AI key is ever entered here or stored in this browser — only a public URL, which isn't secret.
+      To use demo mode instead (a simulated response, computed entirely in your browser), clear this field and save. To point at a different backend, paste its URL and save.
     </p>
     <div class="field"><label>Backend URL</label><input type="text" id="backendUrlInput" placeholder="https://your-worker-name.your-subdomain.workers.dev" /></div>
-    <p class="stat-note">Uses Gemini 2.5 Flash (Google's free-tier model) on the backend — nothing to configure here.</p>
+    <p class="stat-note">Uses Gemini 3.6 Flash (Google's free-tier model) on the backend — nothing to configure here.</p>
     <div class="modal-actions">
       <button class="secondary" id="closeApiBtn">Cancel</button>
       <button class="coral" id="saveApiBtn">Save</button>
